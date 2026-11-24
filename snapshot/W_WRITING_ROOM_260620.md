@@ -1,12 +1,13 @@
-# WRITING_ROOM — Engine-Spec (v260620 · GATEKEEPER-Snapshot 2026-11-19)
+# WRITING_ROOM — Engine-Spec (v260620 · GATEKEEPER-Snapshot 2026-11-24)
 
 > [!CAUTION]
 > **P2-ZUTRITTSSPERRE — DEFAULT = DENY.** Die WRITING_ROOM darf fuer eine
 > `V2.*`-Quelle erst anlaufen, wenn der `GATEKEEPER` ein produktives, fuer genau
-> diesen P2-Lauf ausgestelltes Eintrittsticket (`P2_ENTRY_TICKET`) uebergeben hat.
-> `P2_ENTRY_TICKET` bezeichnet weder die Pflichtlektuere im Manifest noch den aktuellen
+> diese P2-Session ausgestelltes Eintrittsticket (`P2_ENTRY_TICKET_V2`) uebergeben hat.
+> Das Session-Ticket bezeichnet weder die Pflichtlektuere im Manifest noch den aktuellen
 > Inhalt eines Modell-Kontextfensters. Es ist der maschinenlesbare Beleg fuer
-> GATEKEEPER-Entscheid, Route, Status sowie die Bindung an Note, Quelle und Ziel. Ein
+> GATEKEEPER-Entscheid, Route, Status, geladenen SPEC-Kontext und bestaetigten
+> Session-Scope. Es ist nicht auf genau eine Quelle und genau ein Ziel begrenzt. Ein
 > P2-Auftrag, eine Triggerphrase, ein vorhandenes Dokument
 > oder ein vorbereiteter Findings-Ordner ersetzt diese Zulassung nicht.
 >
@@ -62,12 +63,15 @@ Nein, das ist leider nicht möglich. P2 bleibt geschlossen, bis der GATEKEEPER e
 
 ---
 
-## Snapshot-Changelog 2026-11-19
+## Snapshot-Changelog 2026-11-24
 
 - P2-GATEKEEPER als fail-closed Eintrittssperre vor der ersten Mutation sowie
   vor Phase-Resolver, Ledger, Sidecar und DOCX-Erzeugung dokumentiert.
-- Produktives `P2_ENTRY_TICKET` an Note, Quelle und Ziel gebunden;
+- Produktives `P2_ENTRY_TICKET_V2` an Session, SPEC-Kontext und bestaetigten Scope gebunden;
   Simulations-/Testtickets werden abgewiesen.
+- Quelle und Ziel pro Mutation separat mit `TARGET_BINDING_PASS` pruefen und als
+  `P2_OPERATION_RECEIPT_V1` protokollieren; das Operationsprotokoll erweitert den
+  Session-Scope nicht.
 - Stabilen HOLD-Output mit zulässigem `DEFAULT NEXT` sowie das Verbot der
   Selbstzulassung synchronisiert.
 - Stand bleibt ein Snapshot: Ein allgemeiner produktiver Issuer und die
@@ -228,7 +232,7 @@ py 0_W_WORKFLOW/W_WRITING_ROOM/W_REVIEW_FINDINGS_MATERIALIZE_PRODUCER_260605.py 
 | `--note_prefix` | ja | Datei-Prefix |
 | `--from` | ja | Source-Version `V<X>.<Y>0` oder `V<X>.<Y>4`. Endziffer 0 oder 4. |
 | `--findings` | ja | Pfad (Datei oder Ordner) |
-| `--p2-entry-ticket` | bei `V2.*` ja | Produktives, vom GATEKEEPER ausgestelltes und exakt auf Note, Quelle und Ziel begrenztes Eintrittsticket. Simulation/Test wird abgewiesen. |
+| `--p2-entry-ticket` | bei `V2.*` ja | Produktives, vom GATEKEEPER ausgestelltes Session-Ticket. V2 bindet Session, SPEC-Kontext und Scope; Quelle und Ziel werden pro Operation separat geprüft. V1 bleibt während der Migration auf eine exakt gebundene Einzeloperation begrenzt. Simulation/Test wird abgewiesen. |
 | `--variant` | nein | Variant-Suffix (z.B. `--variant V1` → Output `V<X>.<Y>5_DRAFT_AI_V1.docx`) |
 | `--dry-run` | nein | Validiert + zeigt Plan, schreibt nichts |
 | `--strict-anchors` | nein | Multi-Match-Anker werden SKIP statt WARN |

@@ -2,7 +2,7 @@
 
 [Deutsch](README.md) | **English**
 
-**Status:** Core prototype. The P2 builder rejects missing, simulated, or incorrectly bound `P2_ENTRY_TICKET` artifacts. P2 does not start without a valid entry ticket issued by GATEKEEPER for one exact run. A general-purpose productive issuer and the fully wired graphical admission control are still missing. As of November 19, 2026.
+**Status:** Core prototype. The P2 builder rejects missing, simulated, or incorrectly bound `P2_ENTRY_TICKET` artifacts. P2 does not start without a valid entry ticket issued by GATEKEEPER for one exact session. Since November 24, 2026, the SPECS define a session ticket for multiple individually validated NOTE operations; until the implementation migration, the example code and tests still validate the legacy V1 format for exactly one operation. A general-purpose productive issuer and the fully wired graphical admission control are still missing.
 
 ## Why this project exists
 
@@ -74,7 +74,7 @@ The WRITING ROOM is my program. I imagine it as a room that should have exactly 
 
 ### 2. Real access control
 
-I therefore began building access control for the WRITING ROOM. In the target architecture, the manifest is the LOCK. In today's P2 core, the builder checks a productive `P2_ENTRY_TICKET` scoped exactly to the note, source, target, and this run. A finder, chat, CLI, or agent may recognise an admission request and guide it to the door, but no one may manufacture their own ticket. Before opening the door, GATEKEEPER uses a VISUALISATION to explain the workflow to HUMAN and requires visible confirmation. My goal is not a high-security system. I want to prevent an LLM from skipping the SPECS—or, more simply, I no longer want to get angry about it.
+I therefore began building access control for the WRITING ROOM. In the target architecture, the manifest is the LOCK. The current P2 core checks a productive `P2_ENTRY_TICKET`. The V2 contract binds that ticket to one session, the verified SPEC context, and the confirmed scope; each source and target is checked separately before mutation. A finder, chat, CLI, or agent may recognise an admission request and guide it to the door, but no one may manufacture their own ticket. Before opening the door, GATEKEEPER uses a VISUALISATION to explain the workflow to HUMAN and requires visible confirmation. My goal is not a high-security system. I want to prevent an LLM from skipping the SPECS—or, more simply, I no longer want to get angry about it.
 
 But how does anything in the system find GATEKEEPER? There are countless ways to find the WRITING ROOM, yet the destination has to be GATEKEEPER.
 
@@ -164,8 +164,8 @@ Five rules support the pattern:
    Repetition, rephrasing, urgency, or a more precise target does not lift HOLD. Cancellation by HUMAN ends the admission request, but it does not grant admission either.
 3. No self-admission.
    The executing workflow may read and verify its entry ticket, but it may neither create nor modify it.
-4. GO must be issued outside the executing workflow and bound to a concrete run.
-   In the normal P2 route, only GATEKEEPER issues the `P2_ENTRY_TICKET`; a `DIRECTOR_OVERRIDE` is permitted only as an explicitly recorded exception within GATEKEEPER. The ticket is valid only for the named workflow, source, target, and run.
+4. GO must be issued outside the executing workflow and bound to a concrete session.
+   In the normal P2 route, only GATEKEEPER issues the `P2_ENTRY_TICKET`; a `DIRECTOR_OVERRIDE` is permitted only as an explicitly recorded exception within GATEKEEPER. The session ticket is valid only for the named workflow, the confirmed scope, and that session. Source and target remain mandatory per-operation checks.
 5. Every DENY provides a safe NEXT.
    The AI receives a prepared output for HUMAN and a permitted follow-up assignment that does not lead back into the protected workflow.
 

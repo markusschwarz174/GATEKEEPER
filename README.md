@@ -2,7 +2,7 @@
 
 **Deutsch** | [English](README.en.md)
 
-**Status:** Kernprototyp. Der P2-Builder verweigert fehlende, simulierte oder falsch gebundene `P2_ENTRY_TICKET`-Nachweise. Ohne gültiges, vom GATEKEEPER für genau einen Lauf ausgestelltes Eintrittsticket startet P2 nicht. Ein allgemeiner produktiver Issuer und die vollständig verdrahtete grafische Zutrittskontrolle fehlen noch. Stand: 19. November 2026.
+**Status:** Kernprototyp. Der P2-Builder verweigert fehlende, simulierte oder falsch gebundene `P2_ENTRY_TICKET`-Nachweise. Ohne gültiges, vom GATEKEEPER für genau eine Session ausgestelltes Eintrittsticket startet P2 nicht. Die SPECS definieren seit 24. November 2026 ein Session-Ticket für mehrere einzeln geprüfte NOTE-Operationen; Beispielcode und Tests validieren bis zur Implementationsmigration weiterhin das Legacy-Format V1 für genau eine Operation. Ein allgemeiner produktiver Issuer und die vollständig verdrahtete grafische Zutrittskontrolle fehlen noch.
 
 ## Warum dieses Projekt existiert
 
@@ -165,7 +165,7 @@ Fünf Regeln tragen das Muster:
 3. Keine Selbstzulassung.
    Der ausführende Workflow darf sein Eintrittsticket lesen und verifizieren, aber weder selbst erzeugen noch verändern.
 4. GO muss ausserhalb des ausführenden Workflows ausgestellt und konkret gebunden sein.
-   Im P2-Normalweg stellt ausschliesslich der GATEKEEPER das `P2_ENTRY_TICKET` aus; ein `DIRECTOR_OVERRIDE` ist nur als ausdrücklich protokollierte Ausnahme innerhalb des GATEKEEPERS zulässig. Das Ticket gilt nur für den bezeichneten Workflow, die bezeichnete Quelle, das bezeichnete Ziel und diesen Lauf.
+   Im P2-Normalweg stellt ausschliesslich der GATEKEEPER das `P2_ENTRY_TICKET` aus; ein `DIRECTOR_OVERRIDE` ist nur als ausdrücklich protokollierte Ausnahme innerhalb des GATEKEEPERS zulässig. Das Session-Ticket gilt nur für den bezeichneten Workflow, den bestätigten Scope und diese Session. Quelle und Ziel werden vor jeder Mutation separat geprüft und protokolliert.
 5. Jedes DENY liefert einen sicheren NEXT.
    Die KI erhält einen vorbereiteten HUMAN-Output und einen erlaubten Folgeauftrag, der nicht erneut in den geschützten Workflow führt.
 

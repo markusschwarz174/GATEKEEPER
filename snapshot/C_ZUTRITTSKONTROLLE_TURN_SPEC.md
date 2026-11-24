@@ -1,6 +1,6 @@
 # C_ZUTRITTSKONTROLLE_TURN_SPEC — Struktur und Inhalt
 
-Status: DRAFT / SNAPSHOT 2026-11-19 · Referenzprofil: `P2_WRITING_ROOM/P2_WRITING_ROOM_PROFILE.json`
+Status: DRAFT / SNAPSHOT 2026-11-24 · Referenzprofil: `P2_WRITING_ROOM/P2_WRITING_ROOM_PROFILE.json`
 
 ## 1. Ziel
 
@@ -12,7 +12,7 @@ Die gesamte Kontrolle muss in einem CHAT-Turn und auf einer Bildschirmseite vers
 
 1. **Zielkachel:** Phasenname gross, phasenspezifisches Bild, aktueller Schlossstatus.
 2. **Orientierung:** `Was ist <PHASE>?` und `Wann aktivieren?` in HUMAN-Sprache.
-3. **Zielbindung im PASSIVMODUS:** HUMAN verweist aktiv auf genau eine FIELDNOTE oder deren Quell-Milestone. AI prüft ausschliesslich diesen Verweis; erst danach schlägt sie Zielordner und Zieldatei vor. HUMAN kann beide bearbeiten und verbindlich an den GATEKEEPER übergeben.
+3. **Session-Scope im PASSIVMODUS:** HUMAN verweist aktiv auf einen kanonischen Projektbereich oder auf ausdrücklich bezeichnete NOTE-Roots. AI prüft ausschliesslich diesen Scope. Einzelne Quellen und Ziele werden erst pro Schreiboperation geprüft; ihre Anzahl ist nicht Teil der Eintrittszulassung.
 4. **Zutrittsverlauf:** `1 GATEKEEPER → 2 HUMAN → 3 GATEKEEPER` mit echten gerichteten Pfeilen.
 5. **Zutrittsbedingungen:** getrennte AI- und HUMAN-Kriterien mit rotem Kreuz oder grünem Haken.
 6. **Phasenlogik:** grafische Darstellung der wichtigsten Artefakt- oder Versionsbewegung einschliesslich Loop und Handover.
@@ -32,11 +32,11 @@ Mindestens REQUIRED:
 - alle REQUIRED Specs samt transitiven Referenzen geladen und gegen erwartete Prüfsummen geprüft;
 - erforderliche Inputs vorhanden und validiert;
 - Handover-Ziel bekannt.
-- Zielordner existiert, liegt im erlaubten Workspace, ist beschreibbar und wurde als kanonischer absoluter Pfad aufgelöst;
-- HUMAN-Verweis und tatsächlicher Note-Root stimmen überein; Archive, Exporte und Sicherungskopien sind keine produktiven Ziele;
-- der referenzierte oder daraus eindeutig abgeleitete Quell-Milestone wurde in genau dieser FIELDNOTE real gefunden und passt zum P2-Startslot;
-- Zieldateiname erfüllt Naming und erwarteten Dateityp;
-- Kollision wurde geprüft; ohne ausdrückliche Überschreiberlaubnis gilt `HOLD_IF_EXISTS`.
+- der bestätigte Session-Scope existiert, liegt im erlaubten Workspace, ist beschreibbar und wurde als kanonischer absoluter Pfad aufgelöst;
+- Archive, Exporte und Sicherungskopien sind keine produktiven Session-Scopes;
+- vor jeder Schreiboperation liegen Note-Root, Quelle und Ziel innerhalb des bestätigten Session-Scopes;
+- der Quell-Milestone wurde real gefunden und passt zum P2-Startslot;
+- Zieldateiname und Dateityp sind gültig; die Kollision wurde geprüft. Ohne ausdrückliche Überschreiberlaubnis gilt `HOLD_IF_EXISTS`.
 
 ### 3.2 HUMAN-Seite
 
@@ -45,8 +45,8 @@ Mindestens REQUIRED:
 - Zweck und erwartetes Ergebnis verstanden;
 - zentraler Loop beziehungsweise Arbeitsablauf verstanden;
 - eigene Entscheidungen und Pflichten verstanden;
-- vorgeschlagenen Zielordner und Zieldatei geprüft oder geändert und verbindlich bestätigt;
-- genau eine FIELDNOTE beziehungsweise deren Note-Root oder Quell-Milestone aktiv referenziert;
+- vorgeschlagenen Session-Scope geprüft oder geändert und verbindlich bestätigt;
+- verstanden, dass jede einzelne Quelle und jedes Ziel vor der Mutation separat geprüft und protokolliert wird;
 - Handover-Ziel verstanden;
 - explizite Startbestätigung abgegeben.
 
@@ -61,7 +61,11 @@ Wenn HUMAN innerhalb der Phase Helfer auswählt, ist die Kenntnis und Übernahme
 
 Für P2 ist `GATEKEEPER` die einzige reguläre Admission-Authority. Jede Sammlung und Kanalisierung führt ausschliesslich zu ihm. `ADVISER` darf den Eintrittswunsch dorthin routen und den Stand synchronisieren, aber kein GO erteilen. Ein `DIRECTOR_OVERRIDE` ist nur als ausdrückliche, protokollierte Ausnahme innerhalb des GATEKEEPERS zulässig.
 
-Das GO wird als produktives, für genau diesen P2-Lauf ausgestelltes Eintrittsticket (`P2_ENTRY_TICKET`) an die WRITING_ROOM übergeben. `P2_ENTRY_TICKET` ist weder die Pflichtlektüre im Manifest noch der aktuelle Inhalt eines Modell-Kontextfensters. Es ist der maschinenlesbare Beleg für GATEKEEPER-Entscheid, Route, Status sowie die Bindung an Note, Quelle und Ziel. Ein fehlendes, ungültiges oder als Simulation/Test gekennzeichnetes Ticket ergibt vor der ersten Mutation sowie vor Phase-Resolver, Ledger, Sidecar oder DOCX-Erzeugung `HOLD — P2_GATEKEEPER_ADMISSION_REQUIRED`.
+Das GO wird als produktives, für genau diese P2-Session ausgestelltes Eintrittsticket (`P2_ENTRY_TICKET_V2`) an die WRITING_ROOM übergeben. Das Session-Ticket ist weder die Pflichtlektüre im Manifest noch der aktuelle Inhalt eines Modell-Kontextfensters. Es belegt GATEKEEPER-Entscheid, Route, Status, Session-ID, geladenen SPEC-Kontext und bestätigten Session-Scope. Es bindet bewusst nicht genau eine Quelle und genau ein Ziel.
+
+Vor jeder Mutation erzeugt der ausführende Producer nach erfolgreicher Prüfung ein `P2_OPERATION_RECEIPT_V1`. Dieses Operationsprotokoll bindet Ticket-ID, Note-Root, Quelle samt Quell-Hash und Ziel sowie das Ergebnis der Pfad-, Naming- und Kollisionsprüfung. Es erteilt keinen Zutritt und darf den Session-Scope niemals erweitern. Ein fehlendes, ungültiges oder als Simulation/Test gekennzeichnetes Session-Ticket ergibt vor Phase-Resolver, Ledger, Sidecar oder DOCX-Erzeugung `HOLD — P2_GATEKEEPER_ADMISSION_REQUIRED`. Eine fehlende oder ungültige Operationsbindung ergibt vor der jeweiligen Mutation `HOLD` für diese Operation; das gültige Session-Ticket bleibt davon unberührt.
+
+`P2_ENTRY_TICKET_V1` bleibt während der Migration als Legacy-Einzeloperation zulässig. Es darf weiterhin nur die darin exakt gebundene Quelle und das darin exakt gebundene Ziel freigeben. Neue GATEKEEPER-Zulassungen verwenden `P2_ENTRY_TICKET_V2`.
 
 ### 3.4 Stabiler HOLD-Zustand und vorbereiteter Output
 
@@ -99,17 +103,25 @@ Jedes Feld und Kriterium verwendet genau eines der Bindings `REQUIRED | CONDITIO
 - Eine HUMAN-Bestätigung darf mehrere zuvor erklärte HUMAN-Kriterien bestätigen, muss deren Bedeutung aber sichtbar machen.
 - Statuswechsel aktualisieren Schloss, Kriterien und Verdict gemeinsam.
 - Die Oberfläche bleibt ohne horizontales oder internes Scrollen nutzbar.
-- Die Zielbindung beginnt mit einem Feld `FIELDNOTE / Quell-Milestone`. HUMAN liefert den Verweis aktiv. Der GATEKEEPER erzeugt keine Kandidatenliste und durchsucht nicht prophylaktisch alle FIELDNOTES.
-- Zielordner und Zieldatei werden danach in zwei editierbaren Feldern gezeigt. Die Oberfläche bildet daraus den vollständigen Zielpfad und übergibt ihn strukturiert; HUMAN muss keine Antwortvorlage kopieren.
-- Die Eingabe allein ist keine Freigabe. Der GATEKEEPER prüft Existenz, Schreibzugriff, Naming und Kollision mit realen Werkzeugen. Erst `TARGET_BINDING_PASS` kann das Gate öffnen.
+- Die Session-Bindung beginnt mit einem Feld `Projektbereich / NOTE-Roots`. HUMAN liefert den Scope aktiv. Der GATEKEEPER erzeugt keine Kandidatenliste und durchsucht nicht prophylaktisch andere Bereiche.
+- Die Eingabe allein ist keine Freigabe. Der GATEKEEPER prüft Existenz, Schreibzugriff und Scope-Grenzen mit realen Werkzeugen. Erst `SESSION_SCOPE_PASS` kann das Session-Gate öffnen.
+- Quelle und Ziel werden innerhalb der offenen Session pro Schreiboperation strukturiert übergeben. `TARGET_BINDING_PASS` gilt nur für diese Operation und öffnet oder erweitert niemals die Session.
 
-### 5.1 PASSIVMODUS für FIELDNOTE-Bindung
+### 5.1 PASSIVMODUS für Session-Scope
 
-- Erlaubte Verweise: kanonischer Note-Root, konkrete HUMAN-Quelldatei oder bereits im Auftrag ausdrücklich gebundener Note-Pfad.
-- AI darf innerhalb des referenzierten Note-Roots die erforderlichen Quellen prüfen. Andere Note-Roots bleiben ausser Scope.
+- Erlaubte Verweise: kanonischer Projektbereich, ein oder mehrere ausdrücklich bezeichnete Note-Roots oder ein bereits im Auftrag eindeutig gebundener Scope-Pfad.
+- AI darf innerhalb des referenzierten Scopes die erforderlichen Quellen prüfen. Andere Bereiche bleiben ausser Scope.
 - Ein blosser Titel ohne eindeutigen Pfad darf nur über eine eng begrenzte exakte Namensauflösung geprüft werden; keine Vollinventur und keine Kandidatenflut.
-- Fehlender, nicht erreichbarer oder mehrdeutiger Verweis ergibt `HOLD` mit der Aufforderung, genau eine NOTE beziehungsweise Quelldatei zu referenzieren.
-- Nach erfolgreichem `NOTE_BINDING_PASS` schlägt AI Zielordner und Zieldatei aus dem real gefundenen Quell-Milestone und dem Versionsschema vor.
+- Fehlender, nicht erreichbarer oder mehrdeutiger Scope ergibt `HOLD` mit der Aufforderung, einen eindeutigen Projektbereich oder eindeutige Note-Roots zu referenzieren.
+- Nach erfolgreichem `SESSION_SCOPE_PASS` darf dieselbe Session beliebig viele einzeln geprüfte Schreiboperationen innerhalb dieses Scopes ausführen.
+
+### 5.2 Operationsbindung innerhalb der Session
+
+- Jede Mutation beginnt mit einer konkreten Quelle und einem konkreten Ziel.
+- Der Producer prüft Scope-Zugehörigkeit, Quell-Existenz und Quell-Hash, Naming, Dateityp, Schreibzugriff und Kollision.
+- Nur `TARGET_BINDING_PASS` erlaubt die bezeichnete Operation. Danach wird `P2_OPERATION_RECEIPT_V1` geschrieben.
+- Ein Operationsprotokoll ist ein Nachweis, kein Schlüssel: Es darf weder ein Session-Ticket ersetzen noch dessen Scope erweitern.
+- Eine fehlgeschlagene Operation setzt die Session nicht automatisch auf `HOLD`; weitere Operationen innerhalb des bestätigten Scopes bleiben zulässig.
 
 ## 6. P2-Referenz
 
