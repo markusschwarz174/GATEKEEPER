@@ -1,0 +1,80 @@
+{
+  "manifest_format": "P2_SESSION_MANIFEST_V2",
+  "manifest_id": "P2_WRITING_ROOM_SESSION_V2_261124",
+  "status": "ACTIVE",
+  "route_id": "FIELDNOTES.P2.WRITING_ROOM",
+  "sources": [
+    {
+      "read_order": 1,
+      "source_id": "AGENTS",
+      "relative_path": "AGENTS.md",
+      "expected_sha256": "491dfbcca9299cc2fcc35420cf9d885f10d2e755766e4e192423d33822b5f410"
+    },
+    {
+      "read_order": 2,
+      "source_id": "MISSION",
+      "relative_path": "0_M_MISSION.md",
+      "expected_sha256": "1168b3a051e2affe8bc6448b495ca7d94f7f0fd1881fb1d1ffbb5fe201df6a67"
+    },
+    {
+      "read_order": 3,
+      "source_id": "CONSTITUTION",
+      "relative_path": "0_C_CONVENTION/C_CONSTITUTION.md",
+      "expected_sha256": "eb1c2dd36f35d24f23a270f9eacbe269cd9528c405b6a3c05f7dd49cb03f201d"
+    },
+    {
+      "read_order": 4,
+      "source_id": "ADMISSION_TURN_SPEC",
+      "relative_path": "0_C_CONVENTION/ZUTRITTSKONTROLLE/C_ZUTRITTSKONTROLLE_TURN_SPEC.md",
+      "expected_sha256": "fb8000950de377e65ccbfcd4cb264a6cd307bd39b77c3f3c9817842a4edb7a23"
+    },
+    {
+      "read_order": 5,
+      "source_id": "ADMISSION_SCHEMA",
+      "relative_path": "0_C_CONVENTION/ZUTRITTSKONTROLLE/ZUTRITTSKONTROLLE_SCHEMA.json",
+      "expected_sha256": "7c1ab645bad95b5069f0dea5561d70b43e5d4024e3301124eba267d57aecb90c"
+    },
+    {
+      "read_order": 6,
+      "source_id": "P2_PROFILE",
+      "relative_path": "0_C_CONVENTION/ZUTRITTSKONTROLLE/P2_WRITING_ROOM/P2_WRITING_ROOM_PROFILE.json",
+      "expected_sha256": "8b478f139f17c657c9c0716fdce4f7eef83a9195d5bb67308d744460f7c00baa"
+    },
+    {
+      "read_order": 7,
+      "source_id": "P2_OPS",
+      "relative_path": "0_C_CONVENTION/C_OPS_P2_DRAFT.md",
+      "expected_sha256": "5c13971741e5b7de9f5a83a711865884f5293d414aabd545a651e8724af20e91"
+    },
+    {
+      "read_order": 8,
+      "source_id": "WRITING_ROOM_SPEC",
+      "relative_path": "0_W_WORKFLOW/W_WRITING_ROOM/W_WRITING_ROOM_260620.md",
+      "expected_sha256": "bbc5a1910c2a73dde8f2862cf7e6fa85ea7a3cc414f970ba32bd836ab761e228"
+    },
+    {
+      "read_order": 9,
+      "source_id": "WRITING_ROOM_SPECARCHY",
+      "relative_path": "0_W_WORKFLOW/W_WRITING_ROOM/SPECARCHY_FOR_WRITING_ROOM.md",
+      "expected_sha256": "bb4b61551d28d294f1b75048d90a491fa2ac64f1c22371f1b69b505f11a9b82f"
+    },
+    {
+      "read_order": 10,
+      "source_id": "EDITOR_AGENT",
+      "relative_path": "0_W_WORKFLOW/W_WRITING_ROOM/_agents_WRITING_ROOM/W_WRITING_ROOM_EDITOR_AGENT_260606.md",
+      "expected_sha256": "c435bd9af389b307dabc0c5ae899fb049d294af5776816c796781ddaa7886707"
+    },
+    {
+      "read_order": 11,
+      "source_id": "P2_SESSION_CONTRACT",
+      "relative_path": "0_W_WORKFLOW/W_WRITING_ROOM/W_P2_SESSION_CONTRACT_261124.py",
+      "expected_sha256": "9b61af4b36791a6407e7cd5e27016e6886448fca51ff801fe6fb13c62079e0f0"
+    },
+    {
+      "read_order": 12,
+      "source_id": "P2_PRODUCER",
+      "relative_path": "0_W_WORKFLOW/W_WRITING_ROOM/W_REVIEW_FINDINGS_MATERIALIZE_PRODUCER_260605.py",
+      "expected_sha256": "16d0ed9c779cfb5643f1d2c2cf2e031973fa08ffa452150f081b3b3968d7f5cb"
+    }
+  ]
+}

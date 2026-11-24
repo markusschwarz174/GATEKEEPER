@@ -2,7 +2,7 @@
 
 [Deutsch](README.md) | **English**
 
-**Status:** Core prototype. The P2 builder rejects missing, simulated, or incorrectly bound `P2_ENTRY_TICKET` artifacts. P2 does not start without a valid entry ticket issued by GATEKEEPER for one exact session. Since November 24, 2026, the SPECS define a session ticket for multiple individually validated NOTE operations; until the implementation migration, the example code and tests still validate the legacy V1 format for exactly one operation. A general-purpose productive issuer and the fully wired graphical admission control are still missing.
+**Status:** Executable core prototype. The productive CLI issuer creates signed `P2_ENTRY_TICKET_V2` artifacts for one confirmed session. One ticket may cover multiple NOTE operations inside the confirmed scope; the producer validates source, target, naming, and collision per operation and records each operation separately. Legacy V1 remains readable for one exact operation. The graphical reference now reflects the V2 session contract but is not yet a fully wired user interface.
 
 ## Why this project exists
 
@@ -208,28 +208,39 @@ The repository deliberately documents an incomplete development state. Internal 
 - [Admission-control spec](snapshot/C_ZUTRITTSKONTROLLE_TURN_SPEC.md)
 - [Minimal Python example](example/p2_admission_gate.py)
 - [Example entry ticket](example/P2_ENTRY_TICKET.example.json)
+- [Example HUMAN confirmation](example/HUMAN_CONFIRMATION.example.json)
 - [Negative and positive tests](tests/test_p2_admission_gate.py)
 
 ![P2 WRITING ROOM gate turn](docs/P2_WRITING_ROOM_GATE_TURN.png)
 
 *Draft reference representation. It shows the intended gate turn, not an already fully productive user interface.*
 
+### Productive CLI issuer
+
+The issuer verifies an `ACTIVE` manifest and its SHA-256 hashes, binds visible HUMAN confirmation and session scope, writes a context receipt and ticket into a new output directory, and signs the ticket with HMAC-SHA256. The executing producer can only read and verify tickets; it cannot issue admission.
+
+```powershell
+python -m gatekeeper generate-key --key-file .gatekeeper/gatekeeper.key
+python -m gatekeeper issue --manifest P2_SESSION_MANIFEST.json --workspace-root C:\FIELDNOTES --scope-root C:\FIELDNOTES\NOTE_A --scope-root C:\FIELDNOTES\NOTE_B --human-confirmation HUMAN_CONFIRMATION.json --key-file .gatekeeper/gatekeeper.key --output-dir .gatekeeper/session-001
+python -m gatekeeper verify --entry-ticket .gatekeeper/session-001/P2_ENTRY_TICKET.json --key-file .gatekeeper/gatekeeper.key --note-root C:\FIELDNOTES\NOTE_A --source C:\FIELDNOTES\NOTE_A\NOTE_A_V2.80_DRAFT_HUMAN.docx --target C:\FIELDNOTES\NOTE_A\NOTE_A_V2.85_DRAFT_AI.docx
+python -m gatekeeper close --entry-ticket .gatekeeper/session-001/P2_ENTRY_TICKET.json --key-file .gatekeeper/gatekeeper.key
+```
+
 ## Current state
 
 In the negative tests conducted so far, the core prototype put unauthorised P2 starts on HOLD and answered them with a prepared output.
 
-An earlier README run already demonstrated a productively marked admission artifact bound to a source and target. The current snapshot decouples admission from OPTOR and replaces that technical contract with the clearer name `P2_ENTRY_TICKET`. A general-purpose productive issuer and the fully wired graphical admission route are still missing.
+The current snapshot decouples admission from OPTOR and uses the clearer contract name `P2_ENTRY_TICKET`. The CLI issuer, V1/V2 verification, session-scope checks, operation receipts, and session closure are implemented. The fully wired graphical user interface is still missing.
 
-The current builder checks the ticket's format, status, authority, and path binding. It does not yet prove cryptographically who issued the ticket or whether the bound SPECS were followed in substance.
+The V2 builder checks format, status, authority, HMAC signature, context and HUMAN bindings, and session scope. This proves the integrity of locally issued artifacts, but it does not prove that a model understood the SPECS or form a security boundary against local administrators who can access the signing key.
 
 This is not a disguised success claim: A gate should remain honestly closed rather than simulate an authorisation that does not exist.
 
 ## Next steps
 
 1. Inventory additional entry routes and direct them consistently to GATEKEEPER.
-2. Finish the versioned LOCK manifest containing the mandatory reading.
-3. Implement the productive GATEKEEPER issuer.
-4. Establish `P2_ENTRY_TICKET` as a versioned schema and secure its provenance, lifecycle, and protection against self-issuance.
-5. Extend negative tests for repetition, rephrasing, and alternative entry channels.
+2. Wire the graphical reference to the productive CLI issuer.
+3. Harden key storage and rotation for the intended deployment context.
+4. Extend negative tests for repetition, rephrasing, and alternative entry channels.
 
 GATEKEEPER is an attempt to address recurring AI failures not with another friendly reminder, but with a clear admission architecture.

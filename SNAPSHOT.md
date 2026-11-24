@@ -1,6 +1,6 @@
 # GATEKEEPER Snapshot
 
-**Status:** `DRAFT / SNAPSHOT` · 19 November 2026
+**Status:** `DRAFT / SNAPSHOT` · 24 November 2026
 
 This repository documents a working idea at a specific point in its development. It is intentionally not a self-contained distribution of the WRITING ROOM or the wider FIELDNOTES system.
 
@@ -21,33 +21,33 @@ An unresolved reference therefore does not mean that the missing file is meant t
 | `snapshot/C_OPS_P2_DRAFT.md` | P2 phase contract and route into the WRITING ROOM |
 | `snapshot/C_ZUTRITTSKONTROLLE_TURN_SPEC.md` | Draft interaction and admission-control SPEC |
 | `snapshot/ZUTRITTSKONTROLLE_SCHEMA.json` | Machine-readable draft of the admission and HOLD contract |
-| `example/p2_admission_gate.py` | Minimal, isolated example of the admission check |
-| `example/P2_ENTRY_TICKET.example.json` | Synthetic example of an entry ticket bound to one exact P2 run |
+| `gatekeeper/` | Productive CLI issuer plus V1/V2 ticket and operation validation |
+| `P2_SESSION_MANIFEST.json` | Versioned lock manifest for the productive P2 SPEC context |
+| `example/p2_admission_gate.py` | Public V1/V2 compatibility wrapper |
+| `example/P2_ENTRY_TICKET.example.json` | Synthetic shape of a V2 session ticket; not a valid signed ticket |
+| `example/HUMAN_CONFIRMATION.example.json` | Synthetic HUMAN-confirmation shape |
 | `example/P2_WRITING_ROOM_PROFILE.json` | Draft P2 presentation and admission profile |
 | `tests/test_p2_admission_gate.py` | Positive and negative tests for the minimal example |
 | `docs/P2_WRITING_ROOM_GATE_TURN.png` | Draft reference representation of the intended gate turn |
 
-## Run the minimal example
+## Run the tests and CLI
 
 From the repository root:
 
 ```powershell
 python -m pytest tests/test_p2_admission_gate.py -q
-python example/p2_admission_gate.py `
-  --entry-ticket example/P2_ENTRY_TICKET.example.json `
-  --note-root example/demo_note `
-  --source example/demo_note/DEMO_V2.40_DRAFT_HUMAN.docx `
-  --target example/demo_note/DEMO_V2.45_DRAFT_AI.docx
+python -m gatekeeper --help
 ```
 
-The example validates strings and path bindings. The referenced demo files do not
-need to exist because this isolated gate does not open or modify them.
+The checked-in ticket is deliberately only a shape example. A valid V2 ticket is
+created by `python -m gatekeeper issue` after manifest, HUMAN confirmation, scope,
+and signing key have been verified.
 
 ## Technical and security boundaries
 
 - The demonstrated blocker protects one concrete P2 builder route. It is not proof that every possible entry route has already been inventoried or closed.
-- The current prototype checks the entry-ticket format, state, GATEKEEPER authority, and exact path binding to note, source, and target.
-- The snapshot does not provide cryptographic proof of issuer provenance and does not prove that an AI understood or followed the bound SPECS in substance.
+- The current prototype checks ticket format, state, GATEKEEPER authority, HMAC integrity, context and HUMAN bindings, session scope, and the exact source/target binding of every operation.
+- HMAC proves integrity relative to the local signing key; it does not prove that an AI understood or followed the bound SPECS in substance, and it is not a security boundary against an administrator who can read the key.
 - A prepared `DEFAULT NEXT` is a project-specific interaction pattern tested in this workflow, not a claim of a new general security principle.
 - GATEKEEPER is not a security boundary against malicious software, hostile users, or a compromised runtime.
 - The graphical gate turn is a draft reference design, not a fully wired productive UI.

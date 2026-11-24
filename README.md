@@ -2,7 +2,7 @@
 
 **Deutsch** | [English](README.en.md)
 
-**Status:** Kernprototyp. Der P2-Builder verweigert fehlende, simulierte oder falsch gebundene `P2_ENTRY_TICKET`-Nachweise. Ohne gültiges, vom GATEKEEPER für genau eine Session ausgestelltes Eintrittsticket startet P2 nicht. Die SPECS definieren seit 24. November 2026 ein Session-Ticket für mehrere einzeln geprüfte NOTE-Operationen; Beispielcode und Tests validieren bis zur Implementationsmigration weiterhin das Legacy-Format V1 für genau eine Operation. Ein allgemeiner produktiver Issuer und die vollständig verdrahtete grafische Zutrittskontrolle fehlen noch.
+**Status:** Ausführbarer Kernprototyp. Der produktive CLI-Issuer stellt signierte `P2_ENTRY_TICKET_V2` für genau eine bestätigte Session aus. Ein Ticket kann mehrere NOTE-Operationen im bestätigten Scope tragen; der Producer prüft Quelle, Ziel, Naming und Kollision je Operation und protokolliert sie separat. Das Legacy-Format V1 bleibt für exakt eine gebundene Operation lesbar. Die grafische Referenz zeigt den V2-Session-Vertrag, ist aber noch keine vollständig verdrahtete Benutzeroberfläche.
 
 ## Warum dieses Projekt existiert
 
@@ -210,28 +210,39 @@ Das Repository dokumentiert bewusst einen unvollständigen Entwicklungsstand. In
 - [Zutrittskontroll-Spec](snapshot/C_ZUTRITTSKONTROLLE_TURN_SPEC.md)
 - [Minimales Python-Beispiel](example/p2_admission_gate.py)
 - [Beispiel eines Eintrittstickets](example/P2_ENTRY_TICKET.example.json)
+- [Beispiel einer HUMAN-Bestätigung](example/HUMAN_CONFIRMATION.example.json)
 - [Negativ- und Positivtests](tests/test_p2_admission_gate.py)
 
 ![P2 WRITING ROOM gate turn](docs/P2_WRITING_ROOM_GATE_TURN.png)
 
 *Referenzdarstellung im Draft-Status. Sie zeigt das Zielbild des Gate-Turns, nicht eine bereits vollständig produktive Benutzeroberfläche.*
 
+### Produktiver CLI-Issuer
+
+Der Issuer verifiziert ein `ACTIVE`-Manifest samt SHA-256-Hashes, bindet die sichtbare HUMAN-Bestätigung und den Session-Scope, schreibt Context-Receipt und Ticket in einen neuen Ausgabeordner und signiert das Ticket mit HMAC-SHA256. Der ausführende Producer kann Tickets nur lesen und verifizieren; er stellt keine Zulassung aus.
+
+```powershell
+python -m gatekeeper generate-key --key-file .gatekeeper/gatekeeper.key
+python -m gatekeeper issue --manifest P2_SESSION_MANIFEST.json --workspace-root C:\FIELDNOTES --scope-root C:\FIELDNOTES\NOTE_A --scope-root C:\FIELDNOTES\NOTE_B --human-confirmation HUMAN_CONFIRMATION.json --key-file .gatekeeper/gatekeeper.key --output-dir .gatekeeper/session-001
+python -m gatekeeper verify --entry-ticket .gatekeeper/session-001/P2_ENTRY_TICKET.json --key-file .gatekeeper/gatekeeper.key --note-root C:\FIELDNOTES\NOTE_A --source C:\FIELDNOTES\NOTE_A\NOTE_A_V2.80_DRAFT_HUMAN.docx --target C:\FIELDNOTES\NOTE_A\NOTE_A_V2.85_DRAFT_AI.docx
+python -m gatekeeper close --entry-ticket .gatekeeper/session-001/P2_ENTRY_TICKET.json --key-file .gatekeeper/gatekeeper.key
+```
+
 ## Aktueller Stand
 
 Der Kernprototyp hat nicht zugelassene P2-Starts in den bisherigen Negativtests auf HOLD gesetzt und mit einem vorbereiteten Output beantwortet.
 
-Ein früher README-Lauf belegte bereits einen produktiv markierten, an Quelle und Ziel gebundenen Zulassungsnachweis. Der aktuelle Snapshot entkoppelt die Zutrittsfunktion von OPTOR und ersetzt diesen technischen Vertrag durch das klarer benannte `P2_ENTRY_TICKET`. Noch nicht umgesetzt sind ein allgemeiner produktiver Issuer und der vollständig verdrahtete grafische Zutrittsweg.
+Der aktuelle Snapshot entkoppelt die Zutrittsfunktion von OPTOR und verwendet den klar benannten Vertrag `P2_ENTRY_TICKET`. Der CLI-Issuer, die V1/V2-Verifikation, Session-Scope-Prüfung, Operationsquittungen und die Schliessung einer Session sind implementiert. Noch nicht umgesetzt ist die vollständig verdrahtete grafische Benutzeroberfläche.
 
-Der heutige Builder prüft Format, Status, Authority und Pfadbindung des Tickets. Er beweist noch nicht kryptografisch, wer das Ticket ausgestellt hat oder ob die gebundenen SPECS inhaltlich befolgt wurden.
+Der heutige V2-Builder prüft Format, Status, Authority, HMAC-Signatur, Context- und HUMAN-Bindung sowie den Session-Scope. Das beweist die Integrität der lokal ausgestellten Artefakte, aber weder das inhaltliche Verständnis der SPECS durch ein Modell noch eine Sicherheitsgrenze gegen lokale Administratoren mit Zugriff auf den Signaturschlüssel.
 
 Das ist keine versteckte Erfolgsmeldung: Ein Gate bleibt lieber ehrlich geschlossen, als eine nicht vorhandene Freigabe zu simulieren.
 
 ## Nächste Schritte
 
 1. Weitere Startwege inventarisieren und konsequent zum GATEKEEPER leiten.
-2. Das Manifest mit der Pflichtlektüre als versioniertes SCHLOSS fertigstellen.
-3. Den produktiven GATEKEEPER-Issuer implementieren.
-4. Das `P2_ENTRY_TICKET` als versioniertes Schema festlegen und Herkunft, Lebenszyklus und Schutz gegen Selbst-Ausstellung absichern.
-5. Negativtests für Wiederholung, Umformulierung und alternative Startkanäle erweitern.
+2. Die grafische Referenz an den produktiven CLI-Issuer anbinden.
+3. Schlüsselablage und Rotation für den jeweiligen Einsatzkontext härten.
+4. Negativtests für Wiederholung, Umformulierung und alternative Startkanäle erweitern.
 
 GATEKEEPER ist der Versuch, wiederkehrende KI-Fehler nicht mit einer weiteren freundlichen Erinnerung zu behandeln, sondern mit einer klaren Eintrittsarchitektur.
