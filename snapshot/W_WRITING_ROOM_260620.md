@@ -74,8 +74,8 @@ Nein, das ist leider nicht möglich. P2 bleibt geschlossen, bis der GATEKEEPER e
   Session-Scope nicht.
 - Stabilen HOLD-Output mit zulässigem `DEFAULT NEXT` sowie das Verbot der
   Selbstzulassung synchronisiert.
-- Der produktive CLI-Issuer, die V1/V2-Verifikation und die Operationsquittung
-  sind implementiert; die grafische Referenz ist noch keine verdrahtete UI.
+- Produktiver CLI-Issuer, loopback-gebundene Browseroberfläche, V1/V2-Verifikation
+  und Operationsquittung sind implementiert.
 
 ---
 

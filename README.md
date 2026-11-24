@@ -2,7 +2,7 @@
 
 **Deutsch** | [English](README.en.md)
 
-**Status:** Ausführbarer Kernprototyp. Der produktive CLI-Issuer stellt signierte `P2_ENTRY_TICKET_V2` für genau eine bestätigte Session aus. Ein Ticket kann mehrere NOTE-Operationen im bestätigten Scope tragen; der Producer prüft Quelle, Ziel, Naming und Kollision je Operation und protokolliert sie separat. Das Legacy-Format V1 bleibt für exakt eine gebundene Operation lesbar. Die grafische Referenz zeigt den V2-Session-Vertrag, ist aber noch keine vollständig verdrahtete Benutzeroberfläche.
+**Status:** Ausführbarer Kernprototyp. CLI und loopback-gebundene Browseroberfläche stellen signierte `P2_ENTRY_TICKET_V2` für genau eine bestätigte Session aus. Ein Ticket kann mehrere NOTE-Operationen im bestätigten Scope tragen; der Producer prüft Quelle, Ziel, Naming und Kollision je Operation und protokolliert sie separat. Das Legacy-Format V1 bleibt für exakt eine gebundene Operation lesbar.
 
 ## Warum dieses Projekt existiert
 
@@ -215,7 +215,7 @@ Das Repository dokumentiert bewusst einen unvollständigen Entwicklungsstand. In
 
 ![P2 WRITING ROOM gate turn](docs/P2_WRITING_ROOM_GATE_TURN.png)
 
-*Referenzdarstellung im Draft-Status. Sie zeigt das Zielbild des Gate-Turns, nicht eine bereits vollständig produktive Benutzeroberfläche.*
+*Dieselbe Referenzdarstellung wird vom loopback-gebundenen Web-Bridge produktiv ausgeliefert und stellt nach realem PASS das V2-Ticket aus.*
 
 ### Produktiver CLI-Issuer
 
@@ -228,11 +228,17 @@ python -m gatekeeper verify --entry-ticket .gatekeeper/session-001/P2_ENTRY_TICK
 python -m gatekeeper close --entry-ticket .gatekeeper/session-001/P2_ENTRY_TICKET.json --key-file .gatekeeper/gatekeeper.key
 ```
 
+Die produktiv verdrahtete Referenzoberfläche läuft ausschließlich auf Loopback und verwendet dieselbe Issuer-Implementierung:
+
+```powershell
+python -m gatekeeper serve --workspace-root C:\FIELDNOTES --manifest P2_SESSION_MANIFEST.json --key-file .gatekeeper/gatekeeper.key --default-scope-root C:\FIELDNOTES\NOTE_A
+```
+
 ## Aktueller Stand
 
 Der Kernprototyp hat nicht zugelassene P2-Starts in den bisherigen Negativtests auf HOLD gesetzt und mit einem vorbereiteten Output beantwortet.
 
-Der aktuelle Snapshot entkoppelt die Zutrittsfunktion von OPTOR und verwendet den klar benannten Vertrag `P2_ENTRY_TICKET`. Der CLI-Issuer, die V1/V2-Verifikation, Session-Scope-Prüfung, Operationsquittungen und die Schliessung einer Session sind implementiert. Noch nicht umgesetzt ist die vollständig verdrahtete grafische Benutzeroberfläche.
+Der aktuelle Snapshot entkoppelt die Zutrittsfunktion von OPTOR und verwendet den klar benannten Vertrag `P2_ENTRY_TICKET`. CLI-Issuer, loopback-gebundene Browseroberfläche, V1/V2-Verifikation, Session-Scope-Prüfung, Operationsquittungen und Session-Schliessung sind implementiert.
 
 Der heutige V2-Builder prüft Format, Status, Authority, HMAC-Signatur, Context- und HUMAN-Bindung sowie den Session-Scope. Das beweist die Integrität der lokal ausgestellten Artefakte, aber weder das inhaltliche Verständnis der SPECS durch ein Modell noch eine Sicherheitsgrenze gegen lokale Administratoren mit Zugriff auf den Signaturschlüssel.
 
@@ -241,8 +247,7 @@ Das ist keine versteckte Erfolgsmeldung: Ein Gate bleibt lieber ehrlich geschlos
 ## Nächste Schritte
 
 1. Weitere Startwege inventarisieren und konsequent zum GATEKEEPER leiten.
-2. Die grafische Referenz an den produktiven CLI-Issuer anbinden.
-3. Schlüsselablage und Rotation für den jeweiligen Einsatzkontext härten.
-4. Negativtests für Wiederholung, Umformulierung und alternative Startkanäle erweitern.
+2. Schlüsselablage und Rotation für den jeweiligen Einsatzkontext härten.
+3. Negativtests für Wiederholung, Umformulierung und alternative Startkanäle erweitern.
 
 GATEKEEPER ist der Versuch, wiederkehrende KI-Fehler nicht mit einer weiteren freundlichen Erinnerung zu behandeln, sondern mit einer klaren Eintrittsarchitektur.

@@ -50,7 +50,7 @@ and signing key have been verified.
 - HMAC proves integrity relative to the local signing key; it does not prove that an AI understood or followed the bound SPECS in substance, and it is not a security boundary against an administrator who can read the key.
 - A prepared `DEFAULT NEXT` is a project-specific interaction pattern tested in this workflow, not a claim of a new general security principle.
 - GATEKEEPER is not a security boundary against malicious software, hostile users, or a compromised runtime.
-- The graphical gate turn is a draft reference design, not a fully wired productive UI.
+- The graphical gate turn is wired to the productive issuer through a loopback-only, CSRF-checked local bridge.
 - Example paths and values are synthetic. No productive credentials, passwords, tokens, personal data, or private entry tickets are part of the intended snapshot.
 
 ## Licence

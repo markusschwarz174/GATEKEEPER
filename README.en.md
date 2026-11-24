@@ -2,7 +2,7 @@
 
 [Deutsch](README.md) | **English**
 
-**Status:** Executable core prototype. The productive CLI issuer creates signed `P2_ENTRY_TICKET_V2` artifacts for one confirmed session. One ticket may cover multiple NOTE operations inside the confirmed scope; the producer validates source, target, naming, and collision per operation and records each operation separately. Legacy V1 remains readable for one exact operation. The graphical reference now reflects the V2 session contract but is not yet a fully wired user interface.
+**Status:** Executable core prototype. The CLI and loopback-only browser UI create signed `P2_ENTRY_TICKET_V2` artifacts for one confirmed session. One ticket may cover multiple NOTE operations inside the confirmed scope; the producer validates source, target, naming, and collision per operation and records each operation separately. Legacy V1 remains readable for one exact operation.
 
 ## Why this project exists
 
@@ -213,7 +213,7 @@ The repository deliberately documents an incomplete development state. Internal 
 
 ![P2 WRITING ROOM gate turn](docs/P2_WRITING_ROOM_GATE_TURN.png)
 
-*Draft reference representation. It shows the intended gate turn, not an already fully productive user interface.*
+*The loopback-only web bridge serves this same reference view and issues the V2 ticket after a real PASS.*
 
 ### Productive CLI issuer
 
@@ -226,11 +226,17 @@ python -m gatekeeper verify --entry-ticket .gatekeeper/session-001/P2_ENTRY_TICK
 python -m gatekeeper close --entry-ticket .gatekeeper/session-001/P2_ENTRY_TICKET.json --key-file .gatekeeper/gatekeeper.key
 ```
 
+The productively wired reference UI runs on loopback only and uses the same issuer implementation:
+
+```powershell
+python -m gatekeeper serve --workspace-root C:\FIELDNOTES --manifest P2_SESSION_MANIFEST.json --key-file .gatekeeper/gatekeeper.key --default-scope-root C:\FIELDNOTES\NOTE_A
+```
+
 ## Current state
 
 In the negative tests conducted so far, the core prototype put unauthorised P2 starts on HOLD and answered them with a prepared output.
 
-The current snapshot decouples admission from OPTOR and uses the clearer contract name `P2_ENTRY_TICKET`. The CLI issuer, V1/V2 verification, session-scope checks, operation receipts, and session closure are implemented. The fully wired graphical user interface is still missing.
+The current snapshot decouples admission from OPTOR and uses the clearer contract name `P2_ENTRY_TICKET`. The CLI issuer, loopback-only browser UI, V1/V2 verification, session-scope checks, operation receipts, and session closure are implemented.
 
 The V2 builder checks format, status, authority, HMAC signature, context and HUMAN bindings, and session scope. This proves the integrity of locally issued artifacts, but it does not prove that a model understood the SPECS or form a security boundary against local administrators who can access the signing key.
 
@@ -239,8 +245,7 @@ This is not a disguised success claim: A gate should remain honestly closed rath
 ## Next steps
 
 1. Inventory additional entry routes and direct them consistently to GATEKEEPER.
-2. Wire the graphical reference to the productive CLI issuer.
-3. Harden key storage and rotation for the intended deployment context.
-4. Extend negative tests for repetition, rephrasing, and alternative entry channels.
+2. Harden key storage and rotation for the intended deployment context.
+3. Extend negative tests for repetition, rephrasing, and alternative entry channels.
 
 GATEKEEPER is an attempt to address recurring AI failures not with another friendly reminder, but with a clear admission architecture.

@@ -24,6 +24,7 @@ from gatekeeper.contract import (  # noqa: E402
     validate_p2_entry_ticket,
 )
 from gatekeeper.issuer import close_session_ticket, generate_key, issue_session_ticket  # noqa: E402
+from gatekeeper.web import ProductiveGatekeeperService  # noqa: E402
 
 
 def _write_v1_ticket(
@@ -273,6 +274,36 @@ def test_closed_v2_ticket_cannot_be_replayed(tmp_path: Path) -> None:
             target_path=data["target_a"],
             key_path=data["key"],
         )
+
+
+def test_productive_web_bridge_issues_v2_ticket(tmp_path: Path) -> None:
+    data = _v2_fixture(tmp_path)
+    ui = tmp_path / "gate.html"
+    ui.write_text("<!doctype html><title>P2</title>", encoding="utf-8")
+    service = ProductiveGatekeeperService(
+        workspace_root=data["workspace"], manifest_path=data["manifest"],
+        key_path=data["key"], ui_path=ui, output_root=tmp_path / "web-runs",
+        default_scope_roots=[data["note"]],
+    )
+    service.preflight()
+    result = service.issue([str(data["note"])], human_confirmed=True)
+    assert result["status"] == "GO"
+    assert result["ticket_format"] == P2_ENTRY_TICKET_V2_FORMAT
+    assert Path(result["ticket_path"]).is_file()
+
+
+def test_productive_web_bridge_rejects_archive_scope(tmp_path: Path) -> None:
+    data = _v2_fixture(tmp_path)
+    ui = tmp_path / "gate.html"
+    ui.write_text("ok", encoding="utf-8")
+    archive = data["workspace"] / "archive" / "OLD"
+    archive.mkdir(parents=True)
+    service = ProductiveGatekeeperService(
+        workspace_root=data["workspace"], manifest_path=data["manifest"],
+        key_path=data["key"], ui_path=ui, output_root=tmp_path / "web-runs",
+    )
+    with pytest.raises(P2AdmissionHold, match="Archiv/Export"):
+        service.issue([str(archive)], human_confirmed=True)
 
 
 def test_hold_outputs_remain_stable() -> None:

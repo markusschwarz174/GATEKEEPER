@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .contract import P2AdmissionHold, validate_p2_entry_ticket
 from .issuer import close_session_ticket, generate_key, issue_session_ticket
+from .web import ProductiveGatekeeperService, serve_productive_ui
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -30,6 +31,15 @@ def build_parser() -> argparse.ArgumentParser:
     close = commands.add_parser("close")
     close.add_argument("--entry-ticket", type=Path, required=True)
     close.add_argument("--key-file", type=Path, required=True)
+    serve = commands.add_parser("serve", help="Start the loopback-only productive gate UI")
+    serve.add_argument("--workspace-root", type=Path, required=True)
+    serve.add_argument("--manifest", type=Path, required=True)
+    serve.add_argument("--key-file", type=Path, required=True)
+    serve.add_argument("--ui-file", type=Path)
+    serve.add_argument("--output-root", type=Path)
+    serve.add_argument("--default-scope-root", type=Path, action="append", default=[])
+    serve.add_argument("--host", default="127.0.0.1", choices=["127.0.0.1"])
+    serve.add_argument("--port", type=int, default=8765)
     return parser
 
 
@@ -56,8 +66,19 @@ def main() -> int:
                 key_path=args.key_file,
             )
             result = "GO — P2_GATEKEEPER_ADMISSION_VERIFIED"
-        else:
+        elif args.command == "close":
             result = close_session_ticket(args.entry_ticket, args.key_file)
+        else:
+            service = ProductiveGatekeeperService(
+                workspace_root=args.workspace_root,
+                manifest_path=args.manifest,
+                key_path=args.key_file,
+                ui_path=args.ui_file,
+                output_root=args.output_root,
+                default_scope_roots=args.default_scope_root,
+            )
+            serve_productive_ui(service=service, host=args.host, port=args.port)
+            return 0
     except P2AdmissionHold as exc:
         print(f"HOLD — {exc}")
         return 2
